@@ -14,7 +14,7 @@ final class UpdateService: ObservableObject {
     @Published var checking = false
 
     private static let releasesAPI = URL(
-        string: "https://api.github.com/repos/harshjha03/NotchIsland/releases/latest")!
+        string: "https://api.github.com/repos/harshjha03/Bagira/releases/latest")!
 
     private var currentVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"

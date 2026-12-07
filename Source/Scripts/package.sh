@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build a distributable NotchIsland.dmg (release build).
+# Build a distributable Bagira.dmg (release build).
 #
 #   Local / unsigned:   ./Scripts/package.sh
 #       → ad-hoc signed .dmg in .build/dist/ — runs on THIS Mac; other Macs
@@ -34,11 +34,11 @@ if [ ! -e "$FRAMEWORK/MediaRemoteAdapter" ] || [ -n "$(find "$ADAPTER/src" "$ADA
 fi
 
 DIST=.build/dist
-APP="$DIST/NotchIsland.app"
+APP="$DIST/Bagira.app"
 rm -rf "$DIST"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
-cp .build/release/NotchIsland "$APP/Contents/MacOS/NotchIsland"
+cp .build/release/Bagira "$APP/Contents/MacOS/Bagira"
 cp "$ADAPTER/bin/mediaremote-adapter.pl" "$APP/Contents/Resources/"
 cp -R "$FRAMEWORK" "$APP/Contents/Resources/"
 cp Assets/AppIcon.icns "$APP/Contents/Resources/"
@@ -56,7 +56,7 @@ else
 fi
 
 # The DMG lands at the repo root (one level above the Source package).
-DMG="../NotchIsland.dmg"
+DMG="../Bagira.dmg"
 # Stage the app next to an /Applications symlink plus background art, build
 # a writable image, style its Finder window, then compress. This produces
 # the classic installer look: dark background, arrow, two big icons.
@@ -67,17 +67,17 @@ ln -s /Applications "$DMGROOT/Applications"
 cp Scripts/dmg-background.png "$DMGROOT/.background/background.png"
 
 RW="$DIST/rw.dmg"
-# A still-mounted NotchIsland volume would make ours mount as "NotchIsland 1"
+# A still-mounted Bagira volume would make ours mount as "Bagira 1"
 # and the Finder styling below would hit the wrong disk.
-for volume in "/Volumes/NotchIsland" "/Volumes/NotchIsland 1"; do
+for volume in "/Volumes/Bagira" "/Volumes/Bagira 1"; do
   [ -d "$volume" ] && hdiutil detach "$volume" -force >/dev/null 2>&1 || true
 done
-hdiutil create -volname NotchIsland -srcfolder "$DMGROOT" -ov -format UDRW "$RW" >/dev/null
+hdiutil create -volname Bagira -srcfolder "$DMGROOT" -ov -format UDRW "$RW" >/dev/null
 hdiutil attach "$RW" -noautoopen >/dev/null
 # Styling Finder needs Automation consent for your terminal the first time.
 osascript <<'EOF'
 tell application "Finder"
-    tell disk "NotchIsland"
+    tell disk "Bagira"
         open
         set current view of container window to icon view
         set toolbar visible of container window to false
@@ -87,7 +87,7 @@ tell application "Finder"
         set arrangement of opts to not arranged
         set icon size of opts to 104
         set background picture of opts to file ".background:background.png"
-        set position of item "NotchIsland.app" of container window to {165, 200}
+        set position of item "Bagira.app" of container window to {165, 200}
         set position of item "Applications" of container window to {495, 200}
         update without registering applications
         delay 1
@@ -96,7 +96,7 @@ tell application "Finder"
 end tell
 EOF
 sync
-hdiutil detach /Volumes/NotchIsland >/dev/null
+hdiutil detach /Volumes/Bagira >/dev/null
 rm -f "$DMG"
 hdiutil convert "$RW" -format UDZO -o "$DMG" >/dev/null
 rm -f "$RW"

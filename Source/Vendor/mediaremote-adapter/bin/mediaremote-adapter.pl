@@ -121,8 +121,8 @@ fail "Invalid function name: '$function_name'"
   || $function_name eq "repeat"
   || $function_name eq "speed"
   || $function_name eq "test"
-  || $function_name eq "players"   # NotchIsland addition, src/adapter/players.m
-  || $function_name eq "send-to";  # NotchIsland addition
+  || $function_name eq "players"   # Bagira addition, src/adapter/players.m
+  || $function_name eq "send-to";  # Bagira addition
 
 sub parse_options {
   my ($start_index) = @_;
