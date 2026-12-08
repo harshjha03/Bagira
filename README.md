@@ -1,21 +1,21 @@
-# NotchIsland
+# Bagira
 
 A Dynamic Island for the MacBook notch. Native Swift 6 + SwiftUI/AppKit,
 non-sandboxed, menu-bar only (no Dock icon).
 
 ## ⬇️ Download
 
-**[Download NotchIsland.dmg (latest)](https://github.com/harshjha03/NotchIsland/releases/latest/download/NotchIsland.dmg)**
-· [all releases](https://github.com/harshjha03/NotchIsland/releases)
+**[Download Bagira.dmg (latest)](https://github.com/harshjha03/Bagira/releases/latest/download/Bagira.dmg)**
+· [all releases](https://github.com/harshjha03/Bagira/releases)
 
-Apple Silicon, macOS 15+. Open the DMG and **double-click NotchIsland** — it
+Apple Silicon, macOS 15+. Open the DMG and **double-click Bagira** — it
 installs itself to Applications and ejects the disk image. If macOS blocks it
 ("could not verify…"), allow it once under System Settings → Privacy &
 Security → **Open Anyway** (this build isn't notarized yet).
 
 ## Layout
 
-- `NotchIsland.dmg` — the installer (double-click the app inside to install).
+- `Bagira.dmg` — the installer (double-click the app inside to install).
 - `Source/` — the whole project: SwiftPM package, scripts, assets, vendored
   MediaRemote adapter.
 
@@ -25,9 +25,9 @@ Security → **Open Anyway** (this build isn't notarized yet).
 ./Source/Scripts/run-app.sh
 ```
 
-Builds and launches `NotchIsland.app` (a minimal ad-hoc-signed bundle staged
+Builds and launches `Bagira.app` (a minimal ad-hoc-signed bundle staged
 into `.build/`). Use this, not `swift run`: as a bundle the app owns its TCC
-identity, so permission prompts say "NotchIsland" and stick — a bare binary's
+identity, so permission prompts say "Bagira" and stick — a bare binary's
 Apple Events get attributed to your terminal instead (and a cached denial
 there fails silently with error -1743).
 
@@ -91,7 +91,7 @@ when the menu bar has room to show it).
 
 ## Permissions — what the app asks for, and why
 
-NotchIsland is a little helper that lives in the black notch at the top of
+Bagira is a little helper that lives in the black notch at the top of
 your screen. For some of its tricks, your Mac wants to check with you first —
 it shows a question, and you say yes or no. The app only ever asks **when you
 use that trick**, never all at once. Say no, and that one trick stays off;
@@ -107,7 +107,7 @@ That's all Screen Recording is used for — showing YOU your own windows,
 smaller. Nothing is recorded, saved, or sent anywhere.
 
 **How to allow it:** the first time you open the PiP tab, your Mac shows a
-message → click "Open System Settings" → find **NotchIsland** in the list →
+message → click "Open System Settings" → find **Bagira** in the list →
 turn the switch **ON** → reopen the app.
 
 ![Screen Recording settings](Source/Assets/docs/screen-recording.png)
@@ -142,7 +142,7 @@ until you do).
 
 No microphone listening. No reading your files. No calendar. No keyboard
 watching. No Accessibility control. If your Mac ever asks for those on
-NotchIsland's behalf — something is wrong; don't allow it.
+Bagira's behalf — something is wrong; don't allow it.
 
 ### For grown-ups: the technical bits
 
@@ -167,7 +167,7 @@ battery).
 ## Packaging (Phase 6)
 
 ```sh
-./Source/Scripts/package.sh   # ad-hoc signed NotchIsland.dmg in the repo root
+./Source/Scripts/package.sh   # ad-hoc signed Bagira.dmg in the repo root
 ```
 
 Signed + notarized release (needs a paid Apple Developer account):

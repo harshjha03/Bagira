@@ -1,12 +1,12 @@
-# NotchIsland — Complete Product & Engineering Context
+# Bagira — Complete Product & Engineering Context
 
 The single source of truth for this product: what it is, who it's for, every
 feature and the logic behind it, the design system with real screenshots, the
 architecture, permissions, build pipeline, and history. Written so a new
 engineer, designer, or AI session can pick it up cold.
 
-- **Repo:** https://github.com/harshjha03/NotchIsland (public, MIT)
-- **Download:** https://github.com/harshjha03/NotchIsland/releases/latest/download/NotchIsland.dmg
+- **Repo:** https://github.com/harshjha03/Bagira (public, MIT)
+- **Download:** https://github.com/harshjha03/Bagira/releases/latest/download/Bagira.dmg
 - **Version:** 0.2.0 (+ unreleased: AppleScript-pause idle optimization,
   One UI–style media card with drag-to-seek — §3.1a)
 - **Bundle id:** `com.harshjha.NotchIsland` · Apple Silicon · macOS 15+
@@ -17,7 +17,7 @@ engineer, designer, or AI session can pick it up cold.
 
 ## 1. What it is & who it's for
 
-NotchIsland turns the MacBook notch — dead pixels everyone ignores — into an
+Bagira turns the MacBook notch — dead pixels everyone ignores — into an
 interactive **Dynamic Island**: a black overlay that merges with the hardware
 cutout and expands on hover into a control surface. It's a free, open-source
 alternative to paid apps like NotchNook.
@@ -38,8 +38,8 @@ alternative to paid apps like NotchNook.
 ### User flows (step by step)
 
 **F1 — Install & first launch**
-1. Download `NotchIsland.dmg` from the latest release → double-click it.
-2. Double-click NotchIsland in the DMG window → the app sees it's running
+1. Download `Bagira.dmg` from the latest release → double-click it.
+2. Double-click Bagira in the DMG window → the app sees it's running
    from `/Volumes/`, copies itself to /Applications, relaunches from there
    and ejects the DMG. (Dragging to Applications also works.)
 3. Builds signed with the dev cert need one *System Settings → Privacy &
@@ -206,7 +206,7 @@ slightly-lighter cards so the black frame reads as bezel.
 - Swipe gestures only arm while the cursor is over the media card.
 - App icon (island, night-sky + palm + moon): `Source/Assets/AppIcon.icns`.
   DMG installer: dark 2000×1200 background, arrow art, "Double-click
-  NotchIsland to install".
+  Bagira to install".
 
 ---
 
@@ -422,7 +422,7 @@ All keys are `@AppStorage` (`WidgetKey.*`).
 | Clipboard history | off | Clips tab; disabling clears it |
 | Launch at login | — | |
 | Updates | — | Shows latest version, *Check* / *Download* |
-| Quit NotchIsland | — | |
+| Quit Bagira | — | |
 
 ### 3.5 The overlay window itself — `Overlay/IslandPanel.swift`
 
@@ -482,7 +482,7 @@ git-ignored after a near-miss).
 
 ```
 Notch-Island/
-  NotchIsland.dmg      ← built installer (git-ignored; distributed via Releases)
+  Bagira.dmg      ← built installer (git-ignored; distributed via Releases)
   README.md            ← user-facing: download, features, permission guide
   CONTEXT.md           ← this file
   LICENSE              ← MIT (Harsh Jha)
@@ -494,7 +494,7 @@ Notch-Island/
     Scripts/package.sh    ← release: build -c release → bundle → sign → styled DMG (→ notarize)
     Scripts/lib-sign.sh   ← shared signing helper
     Scripts/dmg-background.png
-    Sources/NotchIsland/  ← App/ Overlay/ ViewModels/ Views/ Services/ (~3k lines Swift 6)
+    Sources/Bagira/  ← App/ Overlay/ ViewModels/ Views/ Services/ (~3k lines Swift 6)
     Vendor/mediaremote-adapter/  ← MIT vendored; framework compiled by clang in the scripts
 ```
 
@@ -510,13 +510,13 @@ Notch-Island/
 - **Release:** bump `CFBundleShortVersionString` → `./Source/Scripts/package.sh`
   (CLT-only Macs on the 27.x SDK: SwiftUI `@State` macro plugin is missing —
   prefix with `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk`)
-  → `gh release create vX.Y.Z NotchIsland.dmg --title … --notes …`. Vercel-style
-  evergreen download link: `releases/latest/download/NotchIsland.dmg`.
+  → `gh release create vX.Y.Z Bagira.dmg --title … --notes …`. Vercel-style
+  evergreen download link: `releases/latest/download/Bagira.dmg`.
   Installed apps flag the new version via UpdateService.
 - **Install UX:** DMG double-click → app detects `/Volumes/` prefix → copies
   itself to /Applications, relaunches, ejects (Chrome-style). Drag-install
   also offered. Ad-hoc/dev-signed builds need one "Open Anyway" on other Macs.
-- **Download count:** `gh api repos/harshjha03/NotchIsland/releases --jq '...download_count'`.
+- **Download count:** `gh api repos/harshjha03/Bagira/releases --jq '...download_count'`.
 
 ---
 

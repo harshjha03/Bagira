@@ -144,7 +144,7 @@ struct SettingsView: View {
                 UpdatesRow(updates: viewModel.updates)
             }
             Section {
-                Button("Quit NotchIsland", role: .destructive) {
+                Button("Quit Bagira", role: .destructive) {
                     NSApp.terminate(nil)
                 }
             }

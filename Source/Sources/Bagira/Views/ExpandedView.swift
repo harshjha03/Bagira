@@ -55,7 +55,7 @@ struct ExpandedView: View {
                             TabPill(title: "Clips", systemImage: "doc.on.clipboard", selected: tab == .clips) { tab = .clips }
                         }
                     }
-                    .padding(2)
+                    .padding(1)  // 24pt pills + 1 = the 26pt header row
                     .glass(radius: 13, fill: 0.06, rim: 0.1)
                     Spacer(minLength: 0)
                 }
@@ -68,7 +68,7 @@ struct ExpandedView: View {
                     if showPiP {
                         TabPill(title: "PiP", systemImage: "video.fill", selected: tab == .pip) { tab = .pip }
                             .padding(.horizontal, 4)
-                            .padding(.vertical, 2)
+                            .padding(.vertical, 1)
                             .glass(radius: 13, fill: 0.06, rim: 0.1)
                     }
                     if showWeather {
@@ -80,12 +80,14 @@ struct ExpandedView: View {
                     } label: {
                         Image(systemName: "gearshape.fill")
                             .font(.system(size: 11))
-                            .foregroundStyle(.white.opacity(0.62))
-                            .frame(width: 22, height: 22)
-                            .glass(radius: 11)
+                            .foregroundStyle(.white.opacity(0.78))
+                            .frame(width: 24, height: 24)
+                            .glass(radius: 12)
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
+                    .help("Settings")
+                    .accessibilityLabel("Settings")
                 }
                 .padding(.leading, 10)
                 .frame(maxWidth: .infinity)
@@ -198,8 +200,8 @@ private struct PiPTabWidget: View {
                             .font(.system(size: 11, weight: .semibold))
                         TimelineView(.periodic(from: .now, by: 1)) { context in
                             Text(TimeFormat.mmss(context.date.timeIntervalSince(call.started)))
-                                .font(.system(size: 9, weight: .medium, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.62))
+                                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.78))
                         }
                     }
                     Button { pip.mirrorApp(bundleID: call.bundleID, userInitiated: true) } label: {
@@ -239,7 +241,7 @@ private struct PiPTabWidget: View {
                         .lineSpacing(1.5)
                         .multilineTextAlignment(.center)
                 }
-                .foregroundStyle(.white.opacity(0.62))
+                .foregroundStyle(.white.opacity(0.78))
                 .frame(maxWidth: .infinity)
             }
             VStack(spacing: 4) {
@@ -255,7 +257,7 @@ private struct PiPTabWidget: View {
                     VStack(spacing: 3) {
                         Image(systemName: pip.isActive ? "arrow.triangle.2.circlepath" : "macwindow.badge.plus")
                             .font(.system(size: 13))
-                        Text(pip.isActive ? "Change" : "Pick").font(.system(size: 9, weight: .semibold))
+                        Text(pip.isActive ? "Change" : "Pick").font(.system(size: 10, weight: .semibold))
                     }
                 }
                 .menuStyle(.borderlessButton)
@@ -357,6 +359,8 @@ private struct WeatherChip: View {
                 }
             }
             .help("Open Weather")
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
         } else if weather.denied {
             Image(systemName: "location.slash")
                 .font(.system(size: 10))
@@ -381,9 +385,9 @@ private struct TabPill: View {
                 if selected { Text(title) }
             }
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.white.opacity(0.62)))
+            .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.white.opacity(0.78)))
             .padding(.horizontal, selected ? 10 : 8)
-            .frame(height: 22)
+            .frame(height: 24)
             .background(
                 Capsule()
                     .fill(selected ? Color.white : .clear)
@@ -396,6 +400,10 @@ private struct TabPill: View {
         }
         .buttonStyle(.plain)
         .fixedSize()  // the narrow right wing truncated "PiP" to "…"
+        // Unselected pills are icon-only: name them for VoiceOver + hover.
+        .help(title)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -511,7 +519,7 @@ private struct MediaWidget: View {
     }
 
     /// One UI transport button: flat translucent disc.
-    private func roundButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+    private func roundButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .semibold))
@@ -520,6 +528,15 @@ private struct MediaWidget: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    /// Display name for a player dot ("Spotify", "Dia").
+    private static func appName(_ bundleID: String) -> String {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+            .map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") }
+            ?? bundleID
     }
 
     var body: some View {
@@ -537,18 +554,28 @@ private struct MediaWidget: View {
                     if media.available.count > 1 {
                         // Player switcher: click a dot (or two-finger swipe
                         // left/right) to control the other app.
-                        HStack(spacing: 5) {
+                        // 5pt dots, 14×24pt click targets (a bare 5pt dot
+                        // was nearly impossible to hit).
+                        HStack(spacing: 0) {
                             ForEach(media.available, id: \.bundleID) { info in
+                                let selected = info.bundleID == np.bundleID
+                                let name = Self.appName(info.bundleID)
                                 Circle()
-                                    .fill(info.bundleID == np.bundleID ? .white : .white.opacity(0.35))
+                                    .fill(selected ? .white : .white.opacity(0.35))
                                     .frame(width: 5, height: 5)
-                                    .contentShape(Circle().inset(by: -4))
+                                    .frame(width: 14, height: 24)
+                                    .contentShape(Rectangle())
                                     .onTapGesture { media.select(bundleID: info.bundleID) }
+                                    .help(name)
+                                    .accessibilityElement()
+                                    .accessibilityLabel(name)
+                                    .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
                             }
                         }
                     }
                     Image(systemName: "airplayaudio")
                         .font(.system(size: 13, weight: .semibold))
+                        .accessibilityHidden(true)  // decorative
                 }
                 Spacer(minLength: 2)
                 HStack(spacing: 5) {
@@ -562,13 +589,16 @@ private struct MediaWidget: View {
                 .contentShape(Rectangle())
                 .onTapGesture { media.openPlayer() }
                 .help("Open player")
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Opens the player")
+                .accessibilityAddTraits(.isButton)
                 Spacer(minLength: 2)
                 WaveSeekBar(np: np, accent: np.artwork?.accentColor ?? .white) { media.seek(to: $0) }
                 Spacer(minLength: 2)
                 HStack(spacing: 14) {
-                    roundButton("backward.end.fill") { media.previous() }
-                    roundButton(np.isPlaying ? "pause.fill" : "play.fill") { media.playPause() }
-                    roundButton("forward.end.fill") { media.next() }
+                    roundButton("backward.end.fill", "Previous track") { media.previous() }
+                    roundButton(np.isPlaying ? "pause.fill" : "play.fill", np.isPlaying ? "Pause" : "Play") { media.playPause() }
+                    roundButton("forward.end.fill", "Next track") { media.next() }
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -629,8 +659,10 @@ private struct WaveSeekBar: View {
     /// 0...1 while the user is dragging.
     @State private var scrub: Double?
     @State private var level: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var wavy: Bool { np.isPlaying && scrub == nil && np.duration > 0 }
+    /// Reduce Motion: no drifting hills — a plain bar.
+    private var wavy: Bool { np.isPlaying && scrub == nil && np.duration > 0 && !reduceMotion }
 
     /// One UI time style: "01:24" (zero-padded minutes).
     private static func padded(_ seconds: Double) -> String {
@@ -648,7 +680,10 @@ private struct WaveSeekBar: View {
     ]
 
     var body: some View {
-        TimelineView(.animation(paused: !np.isPlaying || scrub != nil)) { ctx in
+        // Reduce Motion: tick once a second for the playhead/time only.
+        TimelineView(reduceMotion
+                     ? .animation(minimumInterval: 1, paused: !np.isPlaying || scrub != nil)
+                     : .animation(paused: !np.isPlaying || scrub != nil)) { ctx in
             let position = np.position(at: ctx.date)
             let fraction = scrub ?? (np.duration > 0 ? position / np.duration : 0)
             let t = CGFloat(ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1000))
@@ -681,7 +716,7 @@ private struct WaveSeekBar: View {
                             .shadow(color: accent.opacity(0.8), radius: 4)
                             .offset(x: x - thumb / 2, y: barY - thumb / 2)
                             .opacity(np.duration > 0 ? 1 : 0)
-                            .animation(.spring(duration: 0.25, bounce: 0.4), value: scrub == nil)
+                            .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.4), value: scrub == nil)
                     }
                     .contentShape(Rectangle())
                     .gesture(
@@ -699,11 +734,19 @@ private struct WaveSeekBar: View {
                     Spacer()
                     Text(Self.padded(np.duration))
                 }
-                .font(.system(size: 9).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.6))
+                .font(.system(size: 10).monospacedDigit())
+                .foregroundStyle(.white.opacity(0.78))
             }
         }
         .disabled(np.duration <= 0)  // live streams can't seek
+        // VoiceOver: one adjustable element, ±10 s per swipe.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Playback position")
+        .accessibilityValue("\(TimeFormat.mmss(np.position(at: .now))) of \(TimeFormat.mmss(np.duration))")
+        .accessibilityAdjustableAction { direction in
+            let step: Double = direction == .increment ? 10 : -10
+            onSeek(min(max(np.position(at: .now) + step, 0), np.duration))
+        }
         .onAppear { level = wavy ? 1 : 0 }
         .onChange(of: wavy) { _, on in
             withAnimation(.easeInOut(duration: 0.6)) { level = on ? 1 : 0 }
@@ -847,7 +890,7 @@ private struct TrayWidget: View {
                     Text("Drop files here — tap to AirDrop, drag out to copy")
                         .font(.system(size: 11))
                 }
-                .foregroundStyle(.white.opacity(0.62))
+                .foregroundStyle(.white.opacity(0.78))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 VStack(spacing: 8) {
@@ -858,7 +901,7 @@ private struct TrayWidget: View {
                                     .resizable()
                                     .frame(width: 32, height: 32)
                                 Text(url.lastPathComponent)
-                                    .font(.system(size: 9))
+                                    .font(.system(size: 10))
                                     .lineLimit(1)
                                     .frame(maxWidth: 96)
                             }
@@ -867,12 +910,15 @@ private struct TrayWidget: View {
                             .onTapGesture { tray.airDrop([url]) }
                             .onDrag { NSItemProvider(contentsOf: url) ?? NSItemProvider() }
                             .help("Tap to AirDrop · drag out to copy elsewhere")
+                            .accessibilityElement(children: .combine)
+                            .accessibilityHint("AirDrops the file")
+                            .accessibilityAddTraits(.isButton)
                         }
                     }
                     HStack(spacing: 6) {
                         Button { tray.airDrop(tray.files) } label: { GlassChipLabel(text: "AirDrop all") }
                         Button { tray.files.removeAll() } label: {
-                            GlassChipLabel(text: "Clear").foregroundStyle(.white.opacity(0.62))
+                            GlassChipLabel(text: "Clear").foregroundStyle(.white.opacity(0.78))
                         }
                     }
                     .buttonStyle(.plain)
@@ -912,7 +958,7 @@ private struct ClipsWidget: View {
             VStack(spacing: 3) {
                 Image(systemName: "doc.on.clipboard").font(.system(size: 16))
                 Text("Copy something — text lands here.\nConcealed items (passwords) are never captured.")
-                    .font(.system(size: 9))
+                    .font(.system(size: 10))
                     .multilineTextAlignment(.center)
             }
             .foregroundStyle(.secondary)
@@ -939,7 +985,7 @@ private struct ClipsWidget: View {
                             }
                             Image(systemName: copiedID == clip.id ? "checkmark" : "doc.on.doc")
                                 .font(.system(size: 10, weight: copiedID == clip.id ? .bold : .regular))
-                                .foregroundStyle(copiedID == clip.id ? Color.green : .white.opacity(0.62))
+                                .foregroundStyle(copiedID == clip.id ? Color.green : .white.opacity(0.78))
                                 .padding(.top, 2)
                         }
                         .padding(.vertical, 7)
@@ -953,6 +999,9 @@ private struct ClipsWidget: View {
                             copiedID = clip.id
                         }
                         .help("Click to copy")
+                        .accessibilityElement(children: .combine)
+                        .accessibilityHint("Copies it to the clipboard")
+                        .accessibilityAddTraits(.isButton)
                     }
                 }
             }
@@ -986,7 +1035,7 @@ private struct MirrorWidget: View {
                     Text(camera.denied ? "No access" : "Mirror")
                         .font(.system(size: 11, weight: .semibold))
                 }
-                .foregroundStyle(.white.opacity(0.62))
+                .foregroundStyle(.white.opacity(0.78))
             }
         }
         .frame(width: 100)
@@ -995,6 +1044,9 @@ private struct MirrorWidget: View {
         .glass(radius: 26, fill: 0.07, rim: 0.38, hairline: 0.13)
         .contentShape(shape)
         .onTapGesture { camera.toggle() }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(camera.isRunning ? "Stop mirror" : "Mirror camera")
+        .accessibilityAddTraits(.isButton)
         .onDisappear { camera.stop() }
     }
 }
@@ -1052,17 +1104,17 @@ private struct DevicesWidget: View {
                     HStack(spacing: 5) {
                         Image(systemName: "wave.3.right")
                             .font(.system(size: 10))
-                            .foregroundStyle(.white.opacity(0.5))
+                            .foregroundStyle(.white.opacity(0.7))
                             .frame(width: 14)
                         Text(device.name)
                             .font(.system(size: 11))
-                            .foregroundStyle(.white.opacity(0.62))
+                            .foregroundStyle(.white.opacity(0.78))
                             .lineLimit(1)
                         Spacer(minLength: 4)
                         if !device.battery.isEmpty {
                             Text(device.battery)
-                                .font(.system(size: 9, weight: .medium, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.62))
+                                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.78))
                         }
                     }
                     .frame(height: 20)
@@ -1077,21 +1129,22 @@ private struct DevicesWidget: View {
 
     private func sectionLabel(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 9, weight: .semibold))
+            .font(.system(size: 10, weight: .semibold))
             .kerning(0.54)
-            .foregroundStyle(.white.opacity(0.5))
-            .frame(height: 11)
+            .foregroundStyle(.white.opacity(0.7))
+            .frame(height: 12)
             .padding(.horizontal, 6)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    /// Selected device = white icon disc with accent glyph + highlighted
-    /// row (replaces the green checkmark).
+    /// Selected device = white icon disc with accent glyph, highlighted row
+    /// and a checkmark (so the state isn't conveyed by color alone).
     private func row(
         _ device: DevicesService.Output, icon: String, action: @escaping () -> Void
     ) -> some View {
         HStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.system(size: 8, weight: .semibold))
+                .font(.system(size: 10, weight: .semibold))  // glyph in a 16pt disc
                 .foregroundStyle(device.isDefault ? AnyShapeStyle(.tint) : AnyShapeStyle(.white.opacity(0.7)))
                 .frame(width: 16, height: 16)
                 .background(Circle().fill(device.isDefault ? .white : .white.opacity(0.12)))
@@ -1103,8 +1156,13 @@ private struct DevicesWidget: View {
             Spacer(minLength: 4)
             if let level = devices.battery[device.name] {
                 Text(level)
-                    .font(.system(size: 9, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.62))
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.78))
+            }
+            if device.isDefault {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .accessibilityHidden(true)  // conveyed by .isSelected
             }
         }
         .frame(height: 20)
@@ -1117,6 +1175,8 @@ private struct DevicesWidget: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: action)
         .help("Use \(device.name)")
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(device.isDefault ? [.isButton, .isSelected] : .isButton)
     }
 
     private static func icon(for output: DevicesService.Output) -> String {
@@ -1144,7 +1204,7 @@ struct ControlTile: View {
     var body: some View {
         VStack(spacing: 3) {
             Image(systemName: icon).font(.system(size: 13))
-            Text(label).font(.system(size: 9, weight: .semibold))
+            Text(label).font(.system(size: 10, weight: .semibold))
         }
         .foregroundStyle(filled ? AnyShapeStyle(.tint) : AnyShapeStyle(tint))
         .frame(maxWidth: .infinity)

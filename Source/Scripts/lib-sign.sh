@@ -6,6 +6,8 @@
 # present (stable TCC identity across rebuilds), falling back to ad-hoc —
 # including when identity signing FAILS (denied key ACL, untrusted cert) —
 # so the build never silently aborts.
+# ponytail: cert keeps its pre-rename "NotchIsland" name on purpose — the cert
+# + unchanged bundle id are the TCC identity; renaming it resets permissions.
 sign_app() {
   local app="$1"
   local identity

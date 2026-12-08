@@ -356,7 +356,7 @@ final class PiPService: NSObject, ObservableObject {
 
         let stream = SCStream(filter: filter, configuration: config, delegate: self)
         try? stream.addStreamOutput(self, type: .screen,
-                                    sampleHandlerQueue: DispatchQueue(label: "notchisland.pip"))
+                                    sampleHandlerQueue: DispatchQueue(label: "bagira.pip"))
         self.stream = stream
         paused = false
         isActive = true

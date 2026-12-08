@@ -1,4 +1,4 @@
-// NotchIsland addition (not upstream): per-app now-playing.
+// Bagira addition (not upstream): per-app now-playing.
 //
 // The stock adapter only sees the ONE system "now playing" app, so with
 // Spotify + a browser both playing, one of them is invisible. Control

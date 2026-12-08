@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "NotchIsland",
+    name: "Bagira",
     platforms: [.macOS(.v15)],
     targets: [
         .executableTarget(
-            name: "NotchIsland",
-            path: "Sources/NotchIsland",
+            name: "Bagira",
+            path: "Sources/Bagira",
             linkerSettings: [
                 // Embed Info.plist (TCC usage strings + bundle identity)
                 // into the bare executable.

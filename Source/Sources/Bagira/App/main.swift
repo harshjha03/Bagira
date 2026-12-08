@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = NSImage(
             systemSymbolName: "capsule.fill",
-            accessibilityDescription: "NotchIsland"
+            accessibilityDescription: "Bagira"
         )
         let menu = NSMenu()
         menu.addItem(
@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         menu.addItem(.separator())
         menu.addItem(
-            NSMenuItem(title: "Quit NotchIsland", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+            NSMenuItem(title: "Quit Bagira", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         )
         statusItem.menu = menu
         self.statusItem = statusItem
@@ -90,7 +90,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func installFromDiskImage() -> Bool {
         let bundlePath = Bundle.main.bundlePath
         guard bundlePath.hasPrefix("/Volumes/") else { return false }
-        let destination = "/Applications/NotchIsland.app"
+        let destination = "/Applications/Bagira.app"
+        // Pre-rename install shares our bundle id; drop it so only one copy exists.
+        try? FileManager.default.removeItem(atPath: "/Applications/NotchIsland.app")
         do {
             if FileManager.default.fileExists(atPath: destination) {
                 try FileManager.default.removeItem(atPath: destination)
@@ -126,7 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 backing: .buffered,
                 defer: false
             )
-            window.title = "NotchIsland Settings"
+            window.title = "Bagira Settings"
             window.contentView = NSHostingView(rootView: SettingsView(viewModel: viewModel))
             window.isReleasedWhenClosed = false
             window.center()

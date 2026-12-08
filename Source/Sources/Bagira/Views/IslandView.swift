@@ -17,7 +17,10 @@ struct IslandView: View {
     private static let expandedRadius: CGFloat = 28
     private static let pillExtra: CGFloat = 64
     private static let hudExtra: CGFloat = 130
-    private static let spring = Animation.spring(response: 0.38, dampingFraction: 0.62)
+    private static let bouncy = Animation.spring(response: 0.38, dampingFraction: 0.62)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Reduce Motion: a short fade-like ease instead of the bouncy spring.
+    private var spring: Animation { reduceMotion ? .easeInOut(duration: 0.2) : Self.bouncy }
 
     var body: some View {
         let expanded = viewModel.isExpanded
@@ -98,11 +101,11 @@ struct IslandView: View {
                 }
                 .clipShape(shape)
         }
-        .animation(Self.spring, value: expanded)
-        .animation(Self.spring, value: showPill)
-        .animation(Self.spring, value: hud != nil)
-        .animation(Self.spring, value: notice != nil)
-        .animation(Self.spring, value: call != nil)
+        .animation(spring, value: expanded)
+        .animation(spring, value: showPill)
+        .animation(spring, value: hud != nil)
+        .animation(spring, value: notice != nil)
+        .animation(spring, value: call != nil)
         .ignoresSafeArea()
     }
 }
@@ -119,11 +122,11 @@ private struct CallPill: View {
             Spacer()
             HStack(spacing: 3) {
                 Image(systemName: call.hasVideo ? "video.fill" : "mic.fill")
-                    .font(.system(size: 9))
+                    .font(.system(size: 10))
                     .foregroundStyle(.green)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(TimeFormat.mmss(context.date.timeIntervalSince(call.started)))
-                        .font(.system(size: 9, design: .monospaced))
+                        .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.85))
                 }
             }
@@ -144,7 +147,7 @@ private struct HeadsetNoticeView: View {
                 .frame(width: 18)
             Spacer()
             Text(text)
-                .font(.system(size: 9, weight: .medium))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.white.opacity(0.9))
                 .lineLimit(1)
         }
@@ -203,13 +206,14 @@ private struct LivePill: View {
 
 private struct EqualizerBars: View {
     @State private var animating = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 2.5) {
             ForEach(0..<3, id: \.self) { i in
                 Capsule()
                     .fill(.white.opacity(0.9))
-                    .frame(width: 2.5, height: animating ? 13 : 4)
+                    .frame(width: 2.5, height: reduceMotion ? [8, 12, 6][i] : (animating ? 13 : 4))
                     .animation(
                         .easeInOut(duration: 0.45)
                             .repeatForever(autoreverses: true)
@@ -219,7 +223,9 @@ private struct EqualizerBars: View {
             }
         }
         .frame(height: 14, alignment: .center)
-        .onAppear { animating = true }
+        // Reduce Motion: bars hold a still, uneven pose instead of looping.
+        .onAppear { animating = !reduceMotion }
+        .onChange(of: reduceMotion) { _, reduce in animating = !reduce }
     }
 }
 

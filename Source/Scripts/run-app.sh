@@ -1,7 +1,7 @@
 #!/bin/sh
-# Build and run NotchIsland as a minimal .app bundle. Running as a bundle
+# Build and run Bagira as a minimal .app bundle. Running as a bundle
 # (instead of a bare binary from a terminal) gives the app its own TCC
-# identity, so permission prompts say "NotchIsland" and stick to it —
+# identity, so permission prompts say "Bagira" and stick to it —
 # not to Terminal/VS Code.
 set -e
 cd "$(dirname "$0")/.."
@@ -23,11 +23,11 @@ if [ ! -e "$FRAMEWORK/MediaRemoteAdapter" ] || [ -n "$(find "$ADAPTER/src" "$ADA
     -o "$FRAMEWORK/MediaRemoteAdapter"
 fi
 
-APP=.build/NotchIsland.app
+APP=.build/Bagira.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
-cp .build/debug/NotchIsland "$APP/Contents/MacOS/NotchIsland"
+cp .build/debug/Bagira "$APP/Contents/MacOS/Bagira"
 cp "$ADAPTER/bin/mediaremote-adapter.pl" "$APP/Contents/Resources/"
 cp -R "$FRAMEWORK" "$APP/Contents/Resources/"
 cp Assets/AppIcon.icns "$APP/Contents/Resources/"
@@ -36,6 +36,6 @@ cp Assets/AppIcon.icns "$APP/Contents/Resources/"
 . Scripts/lib-sign.sh  # cwd is Source/ after the cd above
 sign_app "$APP"
 
-pkill -x NotchIsland 2>/dev/null || true
+pkill -x Bagira 2>/dev/null || true
 open "$APP"
 echo "launched $APP"
